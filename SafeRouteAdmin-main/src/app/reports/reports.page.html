@@ -1,0 +1,133 @@
+<div class="page">
+  <div class="reports-header">
+    <h1>Reports</h1>
+  </div>
+
+  <!-- Tabs + Search/Sort -->
+  <div class="tabs-strip">
+    <div class="tabs">
+      <button class="tab" [class.active]="activeTab==='pending'" (click)="setTab('pending')">Pending</button>
+      <button class="tab" [class.active]="activeTab==='verified'" (click)="setTab('verified')">Verified</button>
+      <button class="tab" [class.active]="activeTab==='resolved'" (click)="setTab('resolved')">Resolved</button>
+    </div>
+
+    <div class="right">
+      <!-- Super Admin: Barangay Filter -->
+      <select
+        *ngIf="role==='super_admin'"
+        class="brgy-filter"
+        [(ngModel)]="selectedBarangay"
+        (ngModelChange)="onBarangayChange($event)"
+        aria-label="Filter by Barangay"
+      >
+        <option *ngFor="let b of barangayOptions" [ngValue]="b">{{ b }}</option>
+      </select>
+
+      <!-- Sort BEFORE Search now -->
+      <button class="sort-btn" (click)="toggleSort()">
+        Sort: {{ sortOrder === 'desc' ? 'Newest → Oldest' : 'Oldest → Newest' }}
+      </button>
+
+      <input
+        class="search-bar"
+        type="text"
+        placeholder="Search"
+        [(ngModel)]="searchTerm"
+        (input)="onSearch(searchTerm)"
+        aria-label="Search reports"
+      />
+    </div>
+  </div>
+
+  <!-- Reports Table -->
+  <div class="reports-table">
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Landmark</th>
+            <th>{{ role === 'super_admin' ? 'Reported Barangay' : 'Your Barangay' }}</th>
+            <th>Description</th>
+            <th class="col-date">Date</th>
+            <th class="col-time">Time</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let r of filtered$ | async">
+            <td><strong>{{ r.category }}</strong></td>
+            <td>{{ r.landmark || '—' }}</td>
+
+            <td>
+              <ng-container *ngIf="role === 'barangay_admin'; else superAdminLoc">
+                {{ barangay }}
+              </ng-container>
+              <ng-template #superAdminLoc>
+                {{ r.barangay || '—' }}
+              </ng-template>
+            </td>
+
+            <td class="truncate" [title]="r.description || ''">
+              {{ r.description || 'No description provided' }}
+            </td>
+            <td class="mono">{{ dateOnly(r.datetime) }}</td>
+            <td class="mono">{{ timeOnly(r.datetime) }}</td>
+            <td class="actions-cell">
+              <button class="btn view" (click)="openReceipt(r)">View</button>
+              <button class="btn delete" (click)="deleteReport(r.id)">Delete</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="(filtered$ | async)?.length === 0">
+            <td colspan="7" class="empty">No reports found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<ion-modal [isOpen]="receiptOpen" (didDismiss)="closeReceipt()">
+  <ng-template>
+    <ion-content class="ion-padding">
+      <div class="receipt" *ngIf="selected">
+        <div class="receipt__brand">SafeRoute</div>
+        <div class="receipt__title">Incident Report</div>
+
+        <div class="receipt__row"><span class="k">Category</span><span class="v">{{ selected.category }}</span></div>
+        <div class="receipt__row"><span class="k">Barangay</span><span class="v">{{ selected.barangay }}</span></div>
+        <div class="receipt__row"><span class="k">Landmark</span><span class="v">{{ selected.landmark || '—' }}</span></div>
+        <div class="receipt__row"><span class="k">Location</span><span class="v">{{ selected.location || '—' }}</span></div>
+        <div class="receipt__row"><span class="k">Description</span><span class="v">{{ selected.description || 'No description provided' }}</span></div>
+        <div class="receipt__row"><span class="k">Date</span><span class="v">{{ dateOnly(selected.datetime) }}</span></div>
+        <div class="receipt__row"><span class="k">Time</span><span class="v">{{ timeOnly(selected.datetime) }}</span></div>
+
+        <div class="receipt__row" *ngIf="selected.lat && selected.lng">
+          <span class="k">Coords</span>
+          <span class="v">{{ selected.lat.toFixed(6) }}, {{ selected.lng.toFixed(6) }}</span>
+        </div>
+
+        <div class="receipt__row">
+          <span class="k">Status</span>
+          <span class="v">
+            <span [ngClass]="badgeClass(selected.status)">{{ selected.status || 'pending' }}</span>
+          </span>
+        </div>
+
+        <div class="receipt__actions">
+          <ion-button size="small" fill="solid" color="medium" (click)="closeReceipt()">Close</ion-button>
+          <div class="spacer"></div>
+          <ion-button size="small" color="warning" *ngIf="(selected.status || 'pending')==='pending'" (click)="markStatus(selected, 'verified');">
+            Mark Verified
+          </ion-button>
+          <ion-button size="small" color="success" *ngIf="(selected.status || 'pending')!=='resolved'" (click)="markStatus(selected, 'resolved');">
+            Mark Resolved
+          </ion-button>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

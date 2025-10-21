@@ -1,0 +1,47 @@
+.page { display:flex; 
+  flex-direction:column; 
+  gap:12px;
+}
+
+.page-header { 
+  display:flex; 
+  justify-content:space-between; 
+  align-items:flex-start; 
+  gap:12px; 
+  flex-wrap:wrap; 
+}
+.title-row { 
+  display:flex; 
+  align-items:center; 
+  gap:16px; 
+}
+
+h1 { 
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #000;
+}
+
+.category-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.cat.selected { --background: rgba(0, 0, 0, 0.11); }
+.chip-theft   { --color:#e11d48; width: 125px; height: 40px; justify-content: center;}
+.chip-assault { --color:#2563eb; width: 125px; height: 40px; justify-content: center;}
+.chip-flood   { --color:#0ea5e9; width: 125px; height: 40px; justify-content: center;}
+.chip-car     { --color:#f97316; width: 125px; height: 40px; justify-content: center;}
+.chip-blocked { --color:#22c55e; width: 125px; height: 40px; justify-content: center;}
+.chip-others  { --color:#6b7280; width: 125px; height: 40px; justify-content: center;}
+
+.right-actions { display:flex; align-items:center; gap:12px; }
+.user-pill { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:#f3f4f6; }
+.legend-card { background:#fff; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.08); padding:10px 14px; font-size:12px; }
+.legend-title { font-weight:600; margin-bottom:6px; }
+.legend-row { display:flex; align-items:center; gap:6px; }
+.box { display:inline-block; width:14px; height:10px; border-radius:3px; }
+.box.low { background:#ffff00; } .box.med { background:#ffa500; } .box.hi { background:#ff0000; }
+
+.map-card { border-radius:10px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.08); }
+.leaflet-host { height:72vh; width:100%; }
+
+.coord-readout { font-size:.9rem; color:#374151; }
+
+ion-item.rounded { --border-radius:10px; --inner-padding-start:12px; --inner-padding-end:12px; margin-bottom:10px; }
